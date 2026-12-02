@@ -15,9 +15,16 @@ public abstract class Profile {
     @Column(nullable = false , unique = true)
     private String email;
 
+    // @Column(nullable = false, length = 255)
+    // private String password;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ProfileStatus status = ProfileStatus.PENDING;
+
+    // @Enumerated(EnumType.STRING)
+    // @Column(nullable = false)
+    // private ProfileRole role;
 
     @Column(nullable = false , updatable = false)
     private LocalDateTime createdAt;
@@ -75,5 +82,9 @@ public abstract class Profile {
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
+
+    // public void changePassword(String encodedPassword) {
+    //     this.password = encodedPassword;
+    // }
 
 }
