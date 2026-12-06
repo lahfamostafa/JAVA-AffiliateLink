@@ -6,6 +6,10 @@ public record PublisherRequest(
     @NotBlank (message = "L'email est obligatoire")
     @Email(message = "L'email doit être valide")
     String email,
+
+    @NotBlank
+    @Size(min = 8, max = 72)
+    String password,
     
     @NotBlank(message = "Le prénom est obligatoire")
     @Size(max = 100, message = "Le prénom ne doit pas dépasser 100 caractères")
