@@ -1,3 +1,4 @@
+
 package com.affiliateLink.profile.Entity;
 
 import jakarta.persistence.Column;
@@ -20,11 +21,12 @@ public class Advertiser extends Profile {
 
     public Advertiser(
             String email,
+            String encodedPassword,
             String companyName,
             String sector,
             String website) {
 
-        super(email);
+        super(email, encodedPassword, ProfileRole.ADVERTISER);
         this.companyName = companyName;
         this.sector = sector;
         this.website = website;

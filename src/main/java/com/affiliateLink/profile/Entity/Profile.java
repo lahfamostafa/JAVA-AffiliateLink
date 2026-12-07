@@ -4,39 +4,43 @@ import java.time.LocalDateTime;
 
 import jakarta.persistence.*;
 
-@Entity 
+@Entity
 @Table(name = "profiles")
 @Inheritance(strategy = InheritanceType.JOINED)
 public abstract class Profile {
-    @Id 
-    @GeneratedValue (strategy = GenerationType.IDENTITY)
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false , unique = true)
+    @Column(nullable = false, unique = true)
     private String email;
 
-    // @Column(nullable = false, length = 255)
-    // private String password;
+    @Column(nullable = false, length = 255)
+    private String password;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ProfileStatus status = ProfileStatus.PENDING;
 
-    // @Enumerated(EnumType.STRING)
-    // @Column(nullable = false)
-    // private ProfileRole role;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, updatable = false, length = 20)
+    private ProfileRole role;
 
-    @Column(nullable = false , updatable = false)
+    @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    protected Profile() { }
+    protected Profile() {
+    }
 
-    protected Profile(String email) {
+    protected Profile(String email, String encodedPassword, ProfileRole role) {
         this.email = email;
+        this.password = encodedPassword;
+        this.role = role;
         this.status = ProfileStatus.PENDING;
     }
 
-    @PrePersist 
+    @PrePersist
     protected void onCreate() {
         if (createdAt == null) {
             createdAt = LocalDateTime.now();
@@ -51,12 +55,16 @@ public abstract class Profile {
         return email;
     }
 
-    public void setEmail(String email) {
-        this.email = email;
+    public String getPassword() {
+        return password;
     }
 
     public ProfileStatus getStatus() {
         return status;
+    }
+
+    public ProfileRole getRole() {
+        return role;
     }
 
     public LocalDateTime getCreatedAt() {
@@ -71,20 +79,7 @@ public abstract class Profile {
         this.status = ProfileStatus.SUSPENDED;
     }
 
-    public void setId(Long id) {
-        this.id = id;
+    public void changePassword(String encodedPassword) {
+        this.password = encodedPassword;
     }
-
-    public void setStatus(ProfileStatus status) {
-        this.status = status;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    // public void changePassword(String encodedPassword) {
-    //     this.password = encodedPassword;
-    // }
-
 }
