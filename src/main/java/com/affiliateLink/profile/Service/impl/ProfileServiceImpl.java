@@ -1,6 +1,9 @@
 package com.affiliateLink.profile.Service.impl;
 
+import java.util.Optional;
+
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,6 +15,7 @@ import com.affiliateLink.profile.Entity.Profile;
 import com.affiliateLink.profile.Entity.ProfileStatus;
 import com.affiliateLink.profile.Repository.ProfileRepository;
 import com.affiliateLink.profile.Service.ProfileService;
+import com.affiliateLink.profile.dto.ProfileAuthenticationData;
 
 @Service 
 public class ProfileServiceImpl implements ProfileService{
@@ -53,5 +57,28 @@ public class ProfileServiceImpl implements ProfileService{
                     "Cette adresse e-mail est déjà utilisée."
             );
         }
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Optional<ProfileAuthenticationData> findAuthenticationDataByEmail(String email) {
+
+        return profileRepository.findByEmail(email)
+            .map(profile -> new ProfileAuthenticationData(
+                profile.getId(),
+                profile.getEmail(),
+                profile.getPassword(),
+                profile.getRole(),
+                profile.getStatus()
+            ));
+    }
+
+    @Override
+    public ProfileAuthenticationData findAuthenticationDataById(Long id) {
+
+        return profileRepository.findAuthenticationDataById(id)
+            .orElseThrow(() ->
+                new UsernameNotFoundException("Utilisateur introuvable.")
+            );
     }
 }

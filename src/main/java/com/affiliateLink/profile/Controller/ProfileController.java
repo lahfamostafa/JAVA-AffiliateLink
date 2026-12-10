@@ -1,13 +1,12 @@
 package com.affiliateLink.profile.Controller;
 
+import com.affiliateLink.profile.dto.AdvertiserResponse;
+import com.affiliateLink.profile.dto.PublisherResponse;
 import org.springframework.web.bind.annotation.*;
 
-import com.affiliateLink.profile.Entity.*;
 import com.affiliateLink.profile.Service.AdvertiserService;
 import com.affiliateLink.profile.Service.ProfileService;
 import com.affiliateLink.profile.Service.PublisherService;
-import com.affiliateLink.profile.dto.*;
-import jakarta.validation.Valid;
 import java.util.*;
 import org.springframework.http.*;
 
@@ -23,32 +22,20 @@ public class ProfileController {
         this.advertiserService = advertiserService;
         this.profileService = profileService;
     }
-
-    @PostMapping("/publishers")
-    @ResponseStatus(HttpStatus.CREATED)
-    public Publisher createPublisher(@Valid @RequestBody PublisherRequest request) {
-        return publisherService.save(request);
-    }
-    
-    @PostMapping("/advertisers")
-    @ResponseStatus(HttpStatus.CREATED)
-    public Advertiser createAdvertiser(@Valid  @RequestBody AdvertiserRequest request) {        
-        return advertiserService.save(request);
-    }
     
     @GetMapping("/publishers")
-    public List<Publisher> getPublishers() {
+    public List<PublisherResponse> getPublishers() {
         return publisherService.getPublishers();
     }
 
     @GetMapping("/advertisers")
-    public List<Advertiser> getAdvertisers() {
+    public List<AdvertiserResponse> getAdvertisers() {
         return advertiserService.getAdvertisers();
     }
 
     @GetMapping("/advertisers/{id}")
     public ResponseEntity<?> getAdvertiser(@PathVariable Long id) {
-        Optional<Advertiser> advertiser = advertiserService.getAdvertiser(id);
+        Optional<AdvertiserResponse> advertiser = advertiserService.getAdvertiser(id);
         if (advertiser.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
@@ -57,7 +44,7 @@ public class ProfileController {
     
     @GetMapping("/publishers/{id}")
     public ResponseEntity<?> getPublisher(@PathVariable Long id) {
-        Optional<Publisher> publisher = publisherService.getPublisher(id);
+        Optional<PublisherResponse> publisher = publisherService.getPublisher(id);
         if (publisher.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
