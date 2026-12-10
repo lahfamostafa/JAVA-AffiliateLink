@@ -2,8 +2,10 @@
 package com.affiliateLink.profile.Entity;
 
 import jakarta.persistence.*;
+import lombok.Getter;
 
 @Entity
+@Getter 
 @Table(name = "publishers")
 public class Publisher extends Profile {
 
@@ -31,23 +33,4 @@ public class Publisher extends Profile {
         this.country = country;
     }
 
-    public String getFirstName() {
-        return firstName;
-    }
-
-    public String getLastName() {
-        return lastName;
-    }
-
-    public String getNiche() {
-        return niche;
-    }
-
-    public String getBio() {
-        return bio;
-    }
-
-    public String getCountry() {
-        return country;
-    }
 }

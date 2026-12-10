@@ -3,14 +3,14 @@ package com.affiliateLink.profile.Service;
 import java.util.List;
 import java.util.Optional;
 
-import com.affiliateLink.profile.Entity.Advertiser;
 import com.affiliateLink.profile.dto.AdvertiserRequest;
+import com.affiliateLink.profile.dto.AdvertiserResponse;
 
 public interface AdvertiserService {
 
-    Advertiser save(AdvertiserRequest request);
+    AdvertiserResponse save(AdvertiserRequest request);
 
-    List<Advertiser> getAdvertisers();
+    List<AdvertiserResponse> getAdvertisers();
 
-    Optional<Advertiser> getAdvertiser(Long id);
+    Optional<AdvertiserResponse> getAdvertiser(Long id);
 }

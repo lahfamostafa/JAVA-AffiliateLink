@@ -3,14 +3,14 @@ package com.affiliateLink.profile.Service;
 import java.util.List;
 import java.util.Optional;
 
-import com.affiliateLink.profile.Entity.Publisher;
 import com.affiliateLink.profile.dto.PublisherRequest;
+import com.affiliateLink.profile.dto.PublisherResponse;
 
 public interface PublisherService {
     
-    Publisher save(PublisherRequest request);
+    PublisherResponse save(PublisherRequest request);
 
-    List<Publisher> getPublishers();
+    List<PublisherResponse> getPublishers();
 
-    Optional<Publisher> getPublisher(Long id);
+    Optional<PublisherResponse> getPublisher(Long id);
 }
