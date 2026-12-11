@@ -10,8 +10,9 @@ import org.springframework.security.core.userdetails.UserDetails;
 import com.affiliateLink.profile.Entity.ProfileRole;
 import com.affiliateLink.profile.Entity.ProfileStatus;
 import com.affiliateLink.profile.dto.ProfileAuthenticationData;
+import com.affiliateLink.security.AuthenticatedProfile;
 
-public class ProfileUserDetails implements UserDetails {
+public class ProfileUserDetails implements UserDetails, AuthenticatedProfile {
 
     private final ProfileAuthenticationData profile;
 

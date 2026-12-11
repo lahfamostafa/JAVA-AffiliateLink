@@ -60,4 +60,14 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String,String>> handleCampaignAlreadyExists(CampaignAlreadyExistsException ex){
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", ex.getMessage()));
     }
+
+    @ExceptionHandler(ParticipationConflictException.class)
+    public ResponseEntity<Map<String,String>> handleParticipationConflict(ParticipationConflictException ex){
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", ex.getMessage()));
+    }
+
+    @ExceptionHandler(ParticipationForbiddenException.class)
+    public ResponseEntity<Map<String,String>> handleParticipationForbidden(ParticipationForbiddenException ex){
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("message", ex.getMessage()));
+    }
 }
