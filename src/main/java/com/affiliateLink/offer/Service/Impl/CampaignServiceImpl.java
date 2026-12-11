@@ -11,12 +11,14 @@ import org.springframework.transaction.annotation.Transactional;
 import com.affiliateLink.exception.*;
 import com.affiliateLink.offer.Entity.*;
 import com.affiliateLink.offer.Repository.CampaignRepository;
+import com.affiliateLink.offer.CampaignParticipationApi;
+import com.affiliateLink.offer.CampaignParticipationData;
 import com.affiliateLink.offer.Service.CampaignService;
 import com.affiliateLink.offer.Service.OfferService;
 import com.affiliateLink.offer.dto.*;
 
 @Service 
-public class CampaignServiceImpl implements CampaignService{
+public class CampaignServiceImpl implements CampaignService, CampaignParticipationApi{
     private final CampaignRepository campaignRepository;
     private final OfferService offerService;
 
@@ -122,6 +124,15 @@ public class CampaignServiceImpl implements CampaignService{
         for (Campaign campaign : campaigns) {
             campaign.pause();
         }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<CampaignParticipationData> findById(Long campaignId) {
+        return campaignRepository.findById(campaignId)
+                .map(campaign -> new CampaignParticipationData(
+                        campaign.getId(),
+                        campaign.getStatus() == CampaignStatus.ACTIVE));
     }
 
     private CampaignResponse toResponse(Campaign campaign) {
