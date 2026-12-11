@@ -1,9 +1,15 @@
 package com.affiliateLink.profile.Controller;
 
+import com.affiliateLink.profile.dto.AdminRequest;
+import com.affiliateLink.profile.dto.AdminResponse;
 import com.affiliateLink.profile.dto.AdvertiserResponse;
 import com.affiliateLink.profile.dto.PublisherResponse;
+
+import jakarta.validation.Valid;
+
 import org.springframework.web.bind.annotation.*;
 
+import com.affiliateLink.profile.Service.AdminService;
 import com.affiliateLink.profile.Service.AdvertiserService;
 import com.affiliateLink.profile.Service.ProfileService;
 import com.affiliateLink.profile.Service.PublisherService;
@@ -16,11 +22,13 @@ public class ProfileController {
     private final PublisherService publisherService;
     private final AdvertiserService advertiserService;
     private final ProfileService profileService;
+    private final AdminService adminService;
 
-    public ProfileController(PublisherService publisherService , AdvertiserService advertiserService , ProfileService profileService){
+    public ProfileController(PublisherService publisherService , AdvertiserService advertiserService , ProfileService profileService , AdminService adminService){
         this.publisherService = publisherService;
         this.advertiserService = advertiserService;
         this.profileService = profileService;
+        this.adminService = adminService;
     }
     
     @GetMapping("/publishers")
@@ -56,5 +64,16 @@ public class ProfileController {
         profileService.changeStatus(id);
         return ResponseEntity.noContent().build();
     }
+
+    
+    @PostMapping("/admins")
+    public ResponseEntity<AdminResponse> createAdmin(
+            @Valid @RequestBody AdminRequest request) {
+
+        AdminResponse admin = adminService.save(request);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(admin);
+    }
+
     
 }

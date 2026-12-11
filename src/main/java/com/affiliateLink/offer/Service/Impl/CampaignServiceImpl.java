@@ -132,7 +132,8 @@ public class CampaignServiceImpl implements CampaignService, CampaignParticipati
         return campaignRepository.findById(campaignId)
                 .map(campaign -> new CampaignParticipationData(
                         campaign.getId(),
-                        campaign.getStatus() == CampaignStatus.ACTIVE));
+                        campaign.getStatus() == CampaignStatus.ACTIVE,
+                        campaign.getOffer().getLandingUrl()));
     }
 
     private CampaignResponse toResponse(Campaign campaign) {

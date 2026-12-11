@@ -36,6 +36,8 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 // Inscription et authentification publiques
                 .requestMatchers(HttpMethod.POST,
+                    "/api/auth/register/advertiser",
+                        "/api/auth/register/publisher",
                         "/api/advertisers",
                         "/api/publishers",
                         "/api/auth/login",
