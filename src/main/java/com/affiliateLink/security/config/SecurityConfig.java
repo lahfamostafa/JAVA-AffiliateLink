@@ -56,7 +56,8 @@ public class SecurityConfig {
                 // Gestion des offres
                 .requestMatchers(HttpMethod.POST,
                         "/api/offres",
-                        "/api/offres/{offerId}/campaigns"
+                        "/api/offres/{offerId}/campaigns",
+                        "/api/v1/postbacks"
                 ).hasRole("ADVERTISER")
 
                 .requestMatchers(HttpMethod.PUT,
