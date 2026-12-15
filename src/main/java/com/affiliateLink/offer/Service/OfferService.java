@@ -13,4 +13,6 @@ public interface OfferService {
     OfferResponse findOfferId(Long offerId);
 
     OfferResponse updateOffer(Long id, OfferRequest request);
+
+    void deleteOffer(long id);
 }

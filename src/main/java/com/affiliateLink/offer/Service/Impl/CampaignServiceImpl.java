@@ -13,12 +13,14 @@ import com.affiliateLink.offer.Entity.*;
 import com.affiliateLink.offer.Repository.CampaignRepository;
 import com.affiliateLink.offer.CampaignParticipationApi;
 import com.affiliateLink.offer.CampaignParticipationData;
+import com.affiliateLink.offer.CampaignPostbackApi;
+import com.affiliateLink.offer.CampaignPostbackData;
 import com.affiliateLink.offer.Service.CampaignService;
 import com.affiliateLink.offer.Service.OfferService;
 import com.affiliateLink.offer.dto.*;
 
 @Service 
-public class CampaignServiceImpl implements CampaignService, CampaignParticipationApi{
+public class CampaignServiceImpl implements CampaignService, CampaignParticipationApi, CampaignPostbackApi {
     private final CampaignRepository campaignRepository;
     private final OfferService offerService;
 
@@ -130,10 +132,26 @@ public class CampaignServiceImpl implements CampaignService, CampaignParticipati
     @Transactional(readOnly = true)
     public Optional<CampaignParticipationData> findById(Long campaignId) {
         return campaignRepository.findById(campaignId)
-                .map(campaign -> new CampaignParticipationData(
-                        campaign.getId(),
-                        campaign.getStatus() == CampaignStatus.ACTIVE,
-                        campaign.getOffer().getLandingUrl()));
+            .map(campaign -> new CampaignParticipationData(
+                campaign.getId(),
+                campaign.getStatus() == CampaignStatus.ACTIVE,
+                campaign.getOffer().getLandingUrl()
+            ));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<CampaignPostbackData> findPostbackData(Long campaignId) {
+        return campaignRepository.findById(campaignId)
+            .map(campaign -> {
+                PayoutModel model = campaign.getPayoutModel();
+
+                return new CampaignPostbackData(
+                    campaign.getId(),
+                    campaign.getOffer().getAdvertiserId(),
+                    model == PayoutModel.CPL,
+                    model == PayoutModel.CPA_FIXED || model == PayoutModel.CPA_PERCENT);
+            });
     }
 
     private CampaignResponse toResponse(Campaign campaign) {

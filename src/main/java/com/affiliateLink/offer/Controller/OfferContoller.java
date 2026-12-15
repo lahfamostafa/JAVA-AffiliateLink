@@ -34,4 +34,10 @@ public class OfferContoller {
     public OfferResponse modifieOffer(@PathVariable Long id, @Valid @RequestBody OfferRequest request) {        
         return offerService.updateOffer(id, request);
     }
+    
+    @DeleteMapping("/{id}")
+    public void deleteOffer(@PathVariable Long id) {        
+        offerService.deleteOffer(id);
+    }
+     
 }

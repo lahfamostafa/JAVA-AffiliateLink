@@ -94,4 +94,9 @@ public class OfferServiceImpl implements OfferService{
             tags
         );
     }
+
+    @Override
+    public void deleteOffer(long id) {
+        offerRepository.deleteById(id);
+    }
 }

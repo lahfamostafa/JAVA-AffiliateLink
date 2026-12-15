@@ -1,7 +1,9 @@
 package com.affiliateLink.offer.Service;
 
 import java.util.List;
+import java.util.Optional;
 
+import com.affiliateLink.offer.CampaignPostbackData;
 import com.affiliateLink.offer.Entity.CampaignStatus;
 import com.affiliateLink.offer.dto.CampaignRequest;
 import com.affiliateLink.offer.dto.CampaignResponse;
@@ -16,5 +18,7 @@ public interface CampaignService {
     void updateStatus(Long id, CampaignStatusRequest status);
 
     void pauseActiveCampaignsByAdvertiser(Long advertiserId);
+
+    Optional<CampaignPostbackData> findPostbackData(Long campaignId);
 
 }
