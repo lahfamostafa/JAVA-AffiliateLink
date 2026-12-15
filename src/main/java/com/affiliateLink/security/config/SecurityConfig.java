@@ -119,18 +119,13 @@ public class SecurityConfig {
     private AuthorizationManager<RequestAuthorizationContext> adminOrProfileOwner() {
 
         return (authentication, context) -> {
-
             Authentication currentUser = authentication.get();
-
             String requestedId = context.getVariables().get("id");
-
             ProfileUserDetails user = (ProfileUserDetails) currentUser.getPrincipal();
-
             boolean isAdmin = currentUser.getAuthorities().stream()
                     .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
 
             boolean isOwner = user.getId().toString().equals(requestedId);
-
             boolean allowed = isAdmin || isOwner;
 
             return new AuthorizationDecision(allowed);
