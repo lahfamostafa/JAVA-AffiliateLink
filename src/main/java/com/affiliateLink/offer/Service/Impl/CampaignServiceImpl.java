@@ -1,6 +1,7 @@
 
 package com.affiliateLink.offer.Service.Impl;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -11,16 +12,17 @@ import org.springframework.transaction.annotation.Transactional;
 import com.affiliateLink.exception.*;
 import com.affiliateLink.offer.Entity.*;
 import com.affiliateLink.offer.Repository.CampaignRepository;
-import com.affiliateLink.offer.CampaignParticipationApi;
+import com.affiliateLink.offer.CampaignApi;
 import com.affiliateLink.offer.CampaignParticipationData;
-import com.affiliateLink.offer.CampaignPostbackApi;
+import com.affiliateLink.offer.CampaignPayoutData;
 import com.affiliateLink.offer.CampaignPostbackData;
+import com.affiliateLink.offer.PayoutModel;
 import com.affiliateLink.offer.Service.CampaignService;
 import com.affiliateLink.offer.Service.OfferService;
 import com.affiliateLink.offer.dto.*;
 
 @Service 
-public class CampaignServiceImpl implements CampaignService, CampaignParticipationApi, CampaignPostbackApi {
+public class CampaignServiceImpl implements CampaignService, CampaignApi {
     private final CampaignRepository campaignRepository;
     private final OfferService offerService;
 
@@ -167,6 +169,29 @@ public class CampaignServiceImpl implements CampaignService, CampaignParticipati
             campaign.getPayoutValue(),
             campaign.getStatus()
         );
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<CampaignPayoutData> findPayoutData(Long campaignId) {
+        return campaignRepository.findById(campaignId)
+            .map(campaign -> new CampaignPayoutData(
+                    campaign.getId(),
+                    campaign.getOffer().getAdvertiserId(),
+                    campaign.getPayoutModel(),
+                    campaign.getPayoutValue(),
+                    campaign.getBudget()
+                ));
+    }
+
+    @Override
+    @Transactional
+    public boolean reserveBudget(Long campaignId, BigDecimal amount) {
+        var campaign = campaignRepository.findByIdForUpdate(campaignId)
+                .orElseThrow(() -> new CampaignNotExistsException(
+                        "Cette campagne n'existe pas."));
+
+        return campaign.reserveBudget(amount);
     }
 
 }

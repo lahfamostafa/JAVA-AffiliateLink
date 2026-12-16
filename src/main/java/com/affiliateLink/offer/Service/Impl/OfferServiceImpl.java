@@ -38,16 +38,16 @@ public class OfferServiceImpl implements OfferService{
 
     @Override
     @Transactional 
-    public OfferResponse save(OfferRequest request){
-        if (offerRepository.existsByAdvertiserIdAndTitle(request.advertiserId(), request.titre())) {
+    public OfferResponse save(Long advertiserId, OfferRequest request){
+        if (offerRepository.existsByAdvertiserIdAndTitle(advertiserId, request.titre())) {
             throw new OfferAlreadyExistsException("Cette offre existe déjà pour cet annonceur");
         }
-        if (!impl.isActiveAdvertiser(request.advertiserId())) {
+        if (!impl.isActiveAdvertiser(advertiserId)) {
             throw new ProfileNotFoundException("Annonceur introuvable ou désactivé");
         }
         Set<Tag> tags = tagService.getOrCreateTags(request.tags());
 
-        Offer savedOffer = offerRepository.save(new Offer(request.advertiserId(), request.titre(), request.description(), request.landingUrl(), request.niche() , tags));
+        Offer savedOffer = offerRepository.save(new Offer(advertiserId, request.titre(), request.description(), request.landingUrl(), request.niche() , tags));
         OfferResponse response = new OfferResponse(savedOffer.getId(), savedOffer.getAdvertiserId(), savedOffer.getTitle(), savedOffer.getDescription(), savedOffer.getLandingUrl(), savedOffer.getNiche(), savedOffer.getCreatedAt(), tags);
         return response;
     }
@@ -64,16 +64,16 @@ public class OfferServiceImpl implements OfferService{
 
     @Override
     @Transactional 
-    public OfferResponse updateOffer(Long id, OfferRequest request){
+    public OfferResponse updateOffer(Long id, OfferRequest request, Long advertiserId){
         Offer offer = offerRepository.findById(id).orElseThrow(()->
             new OfferNotExistsException("L'offre n'existe pas!")
         );
 
-        if(!impl.isActiveAdvertiser(request.advertiserId())){
+        if(!impl.isActiveAdvertiser(advertiserId)){
             throw new ProfileNotFoundException("Annonceur introuvable ou désactivé");
         }
 
-        offer.setAdvertiserId(request.advertiserId());
+        offer.setAdvertiserId(advertiserId);
         offer.setTitle(request.titre());
         offer.setDescription(request.description());
         offer.setLandingUrl(request.landingUrl());

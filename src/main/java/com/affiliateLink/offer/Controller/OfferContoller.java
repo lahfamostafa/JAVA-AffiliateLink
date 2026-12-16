@@ -1,11 +1,13 @@
 package com.affiliateLink.offer.Controller;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import com.affiliateLink.offer.Service.OfferService;
 import com.affiliateLink.offer.dto.OfferRequest;
 import com.affiliateLink.offer.dto.OfferResponse;
+import com.affiliateLink.security.AuthenticatedProfile;
 
 import jakarta.validation.Valid;
 
@@ -21,8 +23,8 @@ public class OfferContoller {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public OfferResponse createOffer(@Valid @RequestBody OfferRequest request){
-        return offerService.save(request);
+    public OfferResponse createOffer(@AuthenticationPrincipal AuthenticatedProfile principal,@Valid @RequestBody OfferRequest request){
+        return offerService.save(principal.getId(), request);
     }
 
     @GetMapping("/{id}")
@@ -31,8 +33,8 @@ public class OfferContoller {
     }
     
     @PutMapping("/{id}")
-    public OfferResponse modifieOffer(@PathVariable Long id, @Valid @RequestBody OfferRequest request) {        
-        return offerService.updateOffer(id, request);
+    public OfferResponse modifieOffer(@AuthenticationPrincipal AuthenticatedProfile principal, @PathVariable Long id, @Valid @RequestBody OfferRequest request) {        
+        return offerService.updateOffer(id, request, principal.getId());
     }
     
     @DeleteMapping("/{id}")

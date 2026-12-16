@@ -3,7 +3,7 @@ package com.affiliateLink.offer.dto;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-import com.affiliateLink.offer.Entity.PayoutModel;
+import com.affiliateLink.offer.PayoutModel;
 
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
