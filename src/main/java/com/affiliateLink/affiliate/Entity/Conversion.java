@@ -1,5 +1,6 @@
 package com.affiliateLink.affiliate.Entity;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -42,6 +43,9 @@ public class Conversion {
     @Column(name = "conversion_type", nullable = false, length = 20)
     private ConversionType type;
 
+    @Column(name = "sale_amount", precision = 12, scale = 2)
+    private BigDecimal saleAmount;
+
     @Column(name = "converted_at", nullable = false)
     private LocalDateTime convertedAt;
 
@@ -52,11 +56,13 @@ public class Conversion {
             Long advertiserId,
             String orderId,
             ConversionType type,
+            BigDecimal saleAmount,
             LocalDateTime convertedAt) {
         this.clickId = clickId;
         this.advertiserId = advertiserId;
         this.orderId = orderId;
         this.type = type;
+        this.saleAmount = saleAmount;
         this.convertedAt = convertedAt;
     }
 }
