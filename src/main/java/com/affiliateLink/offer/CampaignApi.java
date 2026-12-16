@@ -11,4 +11,6 @@ public interface CampaignApi {
     Optional<CampaignPayoutData> findPayoutData(Long campaignId);
 
     boolean reserveBudget(Long campaignId, BigDecimal amount);
+
+    void releaseBudget(Long campaignId, BigDecimal amount);
 }

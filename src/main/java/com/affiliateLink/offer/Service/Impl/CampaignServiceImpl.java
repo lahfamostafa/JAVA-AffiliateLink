@@ -194,4 +194,14 @@ public class CampaignServiceImpl implements CampaignService, CampaignApi {
         return campaign.reserveBudget(amount);
     }
 
+    @Override
+    @Transactional
+    public void releaseBudget(Long campaignId, BigDecimal amount) {
+        Campaign campaign = campaignRepository.findByIdForUpdate(campaignId)
+                .orElseThrow(() -> new CampaignNotExistsException(
+                        "Cette campagne n'existe pas."));
+
+        campaign.releaseReservedBudget(amount);
+    }
+
 }

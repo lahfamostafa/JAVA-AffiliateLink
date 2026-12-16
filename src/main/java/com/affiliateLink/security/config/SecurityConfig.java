@@ -66,7 +66,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST,
                         "/api/offres",
                         "/api/offres/{offerId}/campaigns",
-                        "/api/v1/postbacks"
+                        "/api/postbacks"
                 ).hasRole("ADVERTISER")
 
                 .requestMatchers(HttpMethod.PUT,
@@ -99,6 +99,10 @@ public class SecurityConfig {
                         "/api/publishers",
                         "/api/advertisers"
                 ).hasRole("ADMIN")
+
+                .requestMatchers(HttpMethod.PATCH,
+        "/api/commissions/{commissionId}/status"
+                ).hasRole("ADVERTISER")
 
                 // Tous les autres endpoints nécessitent une authentification
                 .anyRequest().authenticated()
