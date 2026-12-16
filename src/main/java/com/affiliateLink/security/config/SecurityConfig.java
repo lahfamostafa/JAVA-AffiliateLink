@@ -2,9 +2,15 @@ package com.affiliateLink.security.config;
 
 import com.affiliateLink.security.auth.service.ProfileUserDetails;
 import com.affiliateLink.security.jwt.JwtAuthenticationFilter;
+
+import jakarta.servlet.http.HttpServletResponse;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.ProviderManager;
@@ -15,6 +21,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -27,6 +34,8 @@ import java.util.List;
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
+        private static final Logger log = LoggerFactory.getLogger(SecurityConfig.class);
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationFilter jwtAuthenticationFilter) throws Exception {
@@ -94,6 +103,36 @@ public class SecurityConfig {
                 // Tous les autres endpoints nécessitent une authentification
                 .anyRequest().authenticated()
             )
+            .exceptionHandling(exceptions -> exceptions
+                .authenticationEntryPoint((request, response, ex) -> {
+                        log.warn("401 {} {}: {}",
+                                request.getMethod(),
+                                request.getRequestURI(),
+                                ex.getClass().getSimpleName());
+
+                        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                        response.getWriter().write("""
+                        {"status":401,"code":"UNAUTHENTICATED","message":"Token absent, invalide ou expiré."}
+                        """);
+                })
+                .accessDeniedHandler((request, response, ex) -> {
+                        Authentication current =
+                                SecurityContextHolder.getContext().getAuthentication();
+
+                        log.warn("403 {} {}: principal={}, authorities={}",
+                                request.getMethod(),
+                                request.getRequestURI(),
+                                current == null ? "anonymous" : current.getName(),
+                                current == null ? List.of() : current.getAuthorities());
+
+                        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                        response.getWriter().write("""
+                        {"status":403,"code":"ACCESS_DENIED","message":"Votre compte n'a pas le rôle nécessaire pour cette action."}
+                        """);
+                })
+                )
             .addFilterBefore(
                     jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
             .build();
