@@ -1,4 +1,4 @@
-package com.affiliateLink.offer.Entity;
+package com.affiliateLink.offer;
 
 public enum PayoutModel {
     CPC,

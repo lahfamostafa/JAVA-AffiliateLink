@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import com.affiliateLink.exception.CampaignStatusException;
+import com.affiliateLink.offer.PayoutModel;
 
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -36,6 +37,9 @@ public class Campaign {
 
     @Column(name = "payout_value", nullable = false, precision = 12, scale = 2)
     private BigDecimal payoutValue;
+
+    @Column(name = "reserved_budget", nullable = false, precision = 12, scale = 2)
+    private BigDecimal reservedBudget = BigDecimal.ZERO;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
@@ -92,5 +96,18 @@ public class Campaign {
         }
 
         this.status = CampaignStatus.ENDED;
+    }
+
+    public boolean reserveBudget(BigDecimal amount) {
+        if (amount == null || amount.signum() <= 0) {
+            throw new IllegalArgumentException("Le montant réservé doit être positif.");
+        }
+
+        if (status != CampaignStatus.ACTIVE || reservedBudget.add(amount).compareTo(budget) > 0) {
+            return false;
+        }
+
+        reservedBudget = reservedBudget.add(amount);
+        return true;
     }
 }

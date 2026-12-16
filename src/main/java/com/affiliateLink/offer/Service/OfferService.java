@@ -8,9 +8,11 @@ public interface OfferService {
 
     Offer findById(Long id);
 
-    OfferResponse save(OfferRequest request);
+    OfferResponse save(Long advertiserId,OfferRequest request);
 
     OfferResponse findOfferId(Long offerId);
 
-    OfferResponse updateOffer(Long id, OfferRequest request);
+    OfferResponse updateOffer(Long id, OfferRequest request, Long advertiserId);
+
+    void deleteOffer(long id);
 }

@@ -11,7 +11,7 @@ import com.affiliateLink.affiliate.Service.ParticipationService;
 import com.affiliateLink.affiliate.dto.ParticipationResponse;
 import com.affiliateLink.exception.CampaignNotExistsException;
 import com.affiliateLink.exception.ParticipationConflictException;
-import com.affiliateLink.offer.CampaignParticipationApi;
+import com.affiliateLink.offer.CampaignApi;
 import com.affiliateLink.offer.CampaignParticipationData;
 import com.affiliateLink.profile.PublisherProfileApi;
 
@@ -21,13 +21,13 @@ public class ParticipationServiceImpl implements ParticipationService {
     private final ParticipationRepository participationRepository;
     private final AffiliateCodeGenerator affiliateCodeGenerator;
     private final PublisherProfileApi publisherProfileApi;
-    private final CampaignParticipationApi campaignParticipationApi;
+    private final CampaignApi campaignParticipationApi;
 
     public ParticipationServiceImpl(
             ParticipationRepository participationRepository,
             AffiliateCodeGenerator affiliateCodeGenerator,
             PublisherProfileApi publisherProfileApi,
-            CampaignParticipationApi campaignParticipationApi) {
+            CampaignApi campaignParticipationApi) {
         this.participationRepository = participationRepository;
         this.affiliateCodeGenerator = affiliateCodeGenerator;
         this.publisherProfileApi = publisherProfileApi;
