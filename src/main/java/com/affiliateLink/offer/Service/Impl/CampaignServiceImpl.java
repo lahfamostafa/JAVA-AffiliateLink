@@ -9,8 +9,6 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import io.micrometer.observation.annotation.Observed;
-
 import com.affiliateLink.exception.*;
 import com.affiliateLink.offer.Entity.*;
 import com.affiliateLink.offer.Repository.CampaignRepository;
@@ -33,10 +31,8 @@ public class CampaignServiceImpl implements CampaignService, CampaignApi {
         this.offerService = offerService;
     }
 
-    // @Observed instrumente la création de campagne dans le tracing distribué.
-    @Override
+    @Override 
     @Transactional
-    @Observed(name = "campaign.create", contextualName = "create-campaign")
     public CampaignResponse create(Long offerId, CampaignRequest request) {
 
         Offer offer = offerService.findById(offerId);
@@ -79,10 +75,8 @@ public class CampaignServiceImpl implements CampaignService, CampaignApi {
         return responses;
     }
 
-    // @Observed trace les transitions de statut de campagne (DRAFT -> ACTIVE / PAUSED / ENDED).
     @Override
     @Transactional
-    @Observed(name = "campaign.update-status", contextualName = "update-campaign-status")
     public void updateStatus(Long id, CampaignStatusRequest status) {
 
         Campaign campaign = campaignRepository.findById(id)
@@ -198,16 +192,6 @@ public class CampaignServiceImpl implements CampaignService, CampaignApi {
                         "Cette campagne n'existe pas."));
 
         return campaign.reserveBudget(amount);
-    }
-
-    @Override
-    @Transactional
-    public void releaseBudget(Long campaignId, BigDecimal amount) {
-        Campaign campaign = campaignRepository.findByIdForUpdate(campaignId)
-                .orElseThrow(() -> new CampaignNotExistsException(
-                        "Cette campagne n'existe pas."));
-
-        campaign.releaseReservedBudget(amount);
     }
 
 }

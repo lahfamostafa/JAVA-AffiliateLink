@@ -11,8 +11,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import io.micrometer.observation.annotation.Observed;
-
 import com.affiliateLink.affiliate.Entity.AffiliateClick;
 import com.affiliateLink.affiliate.Entity.Commission;
 import com.affiliateLink.affiliate.Entity.Conversion;
@@ -52,10 +50,8 @@ public class ConversionServiceImpl implements ConversionService {
         this.commissionRepository = commissionRepository;
     }
 
-    // @Observed crée un span OpenTelemetry dédié pour tracer le traitement d'un postback de conversion.
     @Override
     @Transactional
-    @Observed(name = "affiliate.conversion.submit", contextualName = "submit-conversion")
     public ConversionSubmissionResult submit(Long advertiserId, PostbackRequest request) {
         if (conversionRepository.existsByAdvertiserIdAndOrderId(
                 advertiserId, request.orderId())) {

@@ -57,20 +57,6 @@ public class SecurityConfig {
                 // Redirection publique
                 .requestMatchers(HttpMethod.GET, "/r/{code}").permitAll()
 
-                // Observabilité / Actuator :
-                // - Les sondes health (liveness/readiness) et info restent publiques pour Docker/K8s
-                //   (les détails internes restent masqués grâce à show-details=when_authorized).
-                // - /actuator/prometheus reste accessible au scraper Prometheus (sans exposer de secrets).
-                // - Tous les autres endpoints Actuator (/actuator/metrics, etc.) sont réservés au rôle ADMIN.
-                .requestMatchers(HttpMethod.GET,
-                        "/actuator/health",
-                        "/actuator/health/liveness",
-                        "/actuator/health/readiness",
-                        "/actuator/info",
-                        "/actuator/prometheus"
-                ).permitAll()
-                .requestMatchers("/actuator/**").permitAll()
-
                 // Administration
                 .requestMatchers(HttpMethod.PATCH,
                         "/api/admin/profiles/{id}/status"
@@ -80,7 +66,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST,
                         "/api/offres",
                         "/api/offres/{offerId}/campaigns",
-                        "/api/postbacks"
+                        "/api/v1/postbacks"
                 ).hasRole("ADVERTISER")
 
                 .requestMatchers(HttpMethod.PUT,
@@ -113,10 +99,6 @@ public class SecurityConfig {
                         "/api/publishers",
                         "/api/advertisers"
                 ).hasRole("ADMIN")
-
-                .requestMatchers(HttpMethod.PATCH,
-        "/api/commissions/{commissionId}/status"
-                ).hasRole("ADVERTISER")
 
                 // Tous les autres endpoints nécessitent une authentification
                 .anyRequest().authenticated()

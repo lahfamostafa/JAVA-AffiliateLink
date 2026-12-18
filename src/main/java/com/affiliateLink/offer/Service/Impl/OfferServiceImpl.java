@@ -5,8 +5,6 @@ import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import io.micrometer.observation.annotation.Observed;
-
 import com.affiliateLink.exception.OfferAlreadyExistsException;
 import com.affiliateLink.exception.OfferNotExistsException;
 import com.affiliateLink.exception.ProfileNotFoundException;
@@ -38,10 +36,8 @@ public class OfferServiceImpl implements OfferService{
         );
     }
 
-    // @Observed instrumente la création d'offre pour suivre ses appels inter-modules dans Jaeger.
     @Override
-    @Transactional
-    @Observed(name = "offer.create", contextualName = "create-offer")
+    @Transactional 
     public OfferResponse save(Long advertiserId, OfferRequest request){
         if (offerRepository.existsByAdvertiserIdAndTitle(advertiserId, request.titre())) {
             throw new OfferAlreadyExistsException("Cette offre existe déjà pour cet annonceur");
