@@ -5,6 +5,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import io.micrometer.observation.annotation.Observed;
+
 import com.affiliateLink.affiliate.Entity.Commission;
 import com.affiliateLink.affiliate.Entity.CommissionStatus;
 import com.affiliateLink.affiliate.Repository.CommissionRepository;
@@ -26,8 +28,10 @@ public class CommissionServiceImpl implements CommissionService {
         this.campaignApi = campaignApi;
     }
 
+    // @Observed trace la validation ou le refus d'une commission par l'advertiser.
     @Override
     @Transactional
+    @Observed(name = "affiliate.commission.decide", contextualName = "decide-commission")
     public void decide(
             Long advertiserId,
             Long commissionId,

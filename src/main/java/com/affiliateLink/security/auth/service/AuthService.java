@@ -5,11 +5,15 @@ import com.affiliateLink.profile.dto.PublisherResponse;
 import com.affiliateLink.security.auth.dto.LoginRequest;
 import com.affiliateLink.security.auth.dto.LoginResponse;
 import com.affiliateLink.security.jwt.JwtService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import io.micrometer.observation.annotation.Observed;
 
 import com.affiliateLink.profile.Service.AdvertiserService;
 import com.affiliateLink.profile.Service.PublisherService;
@@ -19,6 +23,8 @@ import com.affiliateLink.security.auth.dto.RegisterResponse;
 
 @Service
 public class AuthService {
+
+    private static final Logger log = LoggerFactory.getLogger(AuthService.class);
 
     private final ProfileUserDetailsService userDetailsService;
     private final AdvertiserService advertiserService;
@@ -62,6 +68,8 @@ public class AuthService {
                 publisher.status());
     }
 
+    // @Observed trace la phase d'authentification ; le log n'enregistre jamais le mot de passe ni le JWT.
+    @Observed(name = "auth.login", contextualName = "authenticate-profile")
     public LoginResponse login(LoginRequest request) {
 
         Authentication authentication = authenticationManager.authenticate(
@@ -72,6 +80,8 @@ public class AuthService {
         String accessToken = jwtService.generateToken(user);
 
         RefreshTokenService.IssuedRefreshToken issuedRefreshToken = refreshTokenService.create(user.getId());
+
+        log.info("Authentification réussie: profileId={}, role={}", user.getId(), user.getRole());
 
         return buildTokenResponse(user, accessToken, issuedRefreshToken);
     }
