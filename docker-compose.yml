@@ -1,13 +1,12 @@
-
 services:
   postgres:
     image: postgres:17
     container_name: affiliatelink-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: affiliate_link
+      POSTGRES_USER: Mostafa
+      POSTGRES_PASSWORD: Mostafa123
     ports:
       - "5432:5432"
     volumes:
@@ -18,5 +17,67 @@ services:
       timeout: 5s
       retries: 5
 
+  # ============================================================================
+  # ÉTAPE 3 — PROMETHEUS (Collecte et stockage des métriques)
+  # ============================================================================
+  # Prometheus vient lire (scrape) /actuator/prometheus toutes les 5 secondes.
+  # host.docker.internal permet au conteneur d'atteindre Spring Boot qui tourne
+  # directement sur l'hôte Windows.
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    container_name: affiliatelink-prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - affiliatelink_prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--web.enable-lifecycle"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # ============================================================================
+  # ÉTAPE 4 — GRAFANA (Visualisation des métriques via dashboards)
+  # ============================================================================
+  # Provisionné automatiquement au démarrage avec Prometheus comme datasource et
+  # le dashboard AffiliateLink prêt à l'emploi (identifiants locaux : admin / admin).
+  grafana:
+    image: grafana/grafana:11.5.2
+    container_name: affiliatelink-grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - affiliatelink_grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+
+  # ============================================================================
+  # ÉTAPE 6 — JAEGER (Visualisation du tracing distribué OpenTelemetry / OTLP)
+  # ============================================================================
+  # Reçoit les traces OTLP envoyées par Spring Boot sur le port 4318 (HTTP) ou
+  # 4317 (gRPC) et expose l'interface web d'analyse sur http://localhost:16686.
+  jaeger:
+    image: jaegertracing/all-in-one:1.62.0
+    container_name: affiliatelink-jaeger
+    restart: unless-stopped
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+    ports:
+      - "16686:16686"
+      - "4317:4317"
+      - "4318:4318"
+
 volumes:
   affiliatelink_postgres_data:
+  affiliatelink_prometheus_data:
+  affiliatelink_grafana_data:

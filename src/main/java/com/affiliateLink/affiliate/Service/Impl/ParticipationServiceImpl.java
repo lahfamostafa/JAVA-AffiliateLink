@@ -4,6 +4,8 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import io.micrometer.observation.annotation.Observed;
+
 import com.affiliateLink.affiliate.Entity.Participation;
 import com.affiliateLink.affiliate.Repository.ParticipationRepository;
 import com.affiliateLink.affiliate.Service.AffiliateCodeGenerator;
@@ -34,8 +36,10 @@ public class ParticipationServiceImpl implements ParticipationService {
         this.campaignParticipationApi = campaignParticipationApi;
     }
 
+    // @Observed trace l'adhésion d'un publisher à une campagne dans Jaeger.
     @Override
     @Transactional
+    @Observed(name = "affiliate.participation.join", contextualName = "join-campaign")
     public ParticipationResponse joinCampaign(Long campaignId, Long publisherId) {
 
         if (!publisherProfileApi.isActivePublisher(publisherId)) {
