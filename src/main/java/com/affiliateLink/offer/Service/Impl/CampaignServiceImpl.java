@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,6 +15,7 @@ import com.affiliateLink.exception.*;
 import com.affiliateLink.offer.Entity.*;
 import com.affiliateLink.offer.Repository.CampaignRepository;
 import com.affiliateLink.offer.CampaignApi;
+import com.affiliateLink.offer.CampaignDashboardData;
 import com.affiliateLink.offer.CampaignParticipationData;
 import com.affiliateLink.offer.CampaignPayoutData;
 import com.affiliateLink.offer.CampaignPostbackData;
@@ -202,6 +205,16 @@ public class CampaignServiceImpl implements CampaignService, CampaignApi {
                         "Cette campagne n'existe pas."));
 
         campaign.releaseReservedBudget(amount);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<CampaignDashboardData> findCampaignsByAdvertiserId(Long advertiserId, Pageable pageable){
+        return campaignRepository
+            .findByOffer_AdvertiserIdOrderByIdDesc(advertiserId, pageable)
+            .map(campaign -> new CampaignDashboardData(
+                campaign.getId(),campaign.getName()
+            ));
     }
 
 }

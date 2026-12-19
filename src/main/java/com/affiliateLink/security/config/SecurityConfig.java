@@ -100,6 +100,16 @@ public class SecurityConfig {
                         "/api/advertisers"
                 ).hasRole("ADMIN")
 
+                .requestMatchers(HttpMethod.GET,
+                        "/api/publishers/me/dashboard",
+                        "/api/publishers/me/dashboard/**"
+                ).hasRole("PUBLISHER")
+
+                .requestMatchers(HttpMethod.GET,
+                        "/api/advertisers/me/dashboard",
+                        "/api/advertisers/me/dashboard/**"
+                ).hasRole("ADVERTISER")
+
                 .requestMatchers(HttpMethod.PATCH,
         "/api/commissions/{commissionId}/status"
                 ).hasRole("ADVERTISER")

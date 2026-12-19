@@ -3,6 +3,9 @@ package com.affiliateLink.offer;
 import java.math.BigDecimal;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 public interface CampaignApi {
     Optional<CampaignParticipationData> findById(Long campaignId);
 
@@ -13,4 +16,6 @@ public interface CampaignApi {
     boolean reserveBudget(Long campaignId, BigDecimal amount);
 
     void releaseBudget(Long campaignId, BigDecimal amount);
+
+    Page<CampaignDashboardData> findCampaignsByAdvertiserId(Long advertiserId, Pageable pageable);
 }
