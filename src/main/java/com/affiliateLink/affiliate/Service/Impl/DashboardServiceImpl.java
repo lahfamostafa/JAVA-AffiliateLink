@@ -109,7 +109,14 @@ public class DashboardServiceImpl implements DashboardService {
         return campaigns.map(c -> new AdvertiserDashboardEntry(
                 c.campaignId(),
                 c.campaignName(),
-                metrics.getOrDefault(c.campaignId(), DashboardMetrics.zero())));
+                c.budget(),
+                c.reservedBudget(),
+                c.budget().subtract(c.reservedBudget()),
+                metrics.getOrDefault(
+                        c.campaignId(),
+                        DashboardMetrics.zero()
+                )
+        ));
     }
 
     @Override
@@ -151,13 +158,23 @@ public class DashboardServiceImpl implements DashboardService {
                         zeroIfNull(row.getPendingCommissions()),
                         zeroIfNull(row.getValidatedCommissions()),
                         zeroIfNull(row.getRefusedCommissions()),
-                        row.getEarnedAmount() == null
-                                ? BigDecimal.ZERO
-                                : row.getEarnedAmount())));
+                        amountOrZero(row.getPendingAmount()),
+                        amountOrZero(row.getEarnedAmount()),
+                        amountOrZero(row.getRefusedAmount())
+                )));
     }
 
     private long zeroIfNull(Long value) {
         return value == null ? 0 : value;
+    }
+
+    private BigDecimal amountOrZero(BigDecimal amount) {
+
+        if (amount == null) {
+        return BigDecimal.ZERO;
+        }
+
+        return amount;
     }
 
     private CommissionDashboardEntry toCommissionEntry(Commission c) {

@@ -12,13 +12,15 @@ public interface DashboardRepository extends Repository<Participation, Long> {
 
     @Query(value = """
             select p.id as "dashboardId",
-                   coalesce(click_stats.billable_clicks, 0) as "billableClicks",
-                   coalesce(click_stats.non_billable_clicks, 0) as "nonBillableClicks",
-                   coalesce(conversion_stats.conversions, 0) as "conversions",
-                   coalesce(commission_stats.pending_commissions, 0) as "pendingCommissions",
-                   coalesce(commission_stats.validated_commissions, 0) as "validatedCommissions",
-                   coalesce(commission_stats.refused_commissions, 0) as "refusedCommissions",
-                   coalesce(commission_stats.earned_amount, 0) as "earnedAmount"
+                    coalesce(click_stats.billable_clicks, 0) as "billableClicks",
+                    coalesce(click_stats.non_billable_clicks, 0) as "nonBillableClicks",
+                    coalesce(conversion_stats.conversions, 0) as "conversions",
+                    coalesce(commission_stats.pending_commissions, 0) as "pendingCommissions",
+                    coalesce(commission_stats.validated_commissions, 0) as "validatedCommissions",
+                    coalesce(commission_stats.refused_commissions, 0) as "refusedCommissions",
+                    coalesce(commission_stats.pending_amount, 0) as "pendingAmount",
+                    coalesce(commission_stats.earned_amount, 0) as "earnedAmount",
+                    coalesce(commission_stats.refused_amount, 0) as "refusedAmount"
             from participations p
             left join (
                 select participation_id,
@@ -41,8 +43,16 @@ public interface DashboardRepository extends Repository<Participation, Long> {
                        count(*) filter (where status = 'VALIDEE') as validated_commissions,
                        count(*) filter (where status = 'REFUSEE') as refused_commissions,
                        coalesce(
-                           sum(amount) filter (where status = 'VALIDEE'), 0
-                       ) as earned_amount
+                            sum(amount) filter (where status = 'EN_ATTENTE'), 0
+                        ) as pending_amount,
+
+                        coalesce(
+                            sum(amount) filter (where status = 'VALIDEE'), 0
+                        ) as earned_amount,
+
+                        coalesce(
+                            sum(amount) filter (where status = 'REFUSEE'), 0
+                        ) as refused_amount
                 from commissions
                 where participation_id in (:ids)
                 group by participation_id
@@ -54,13 +64,15 @@ public interface DashboardRepository extends Repository<Participation, Long> {
 
     @Query(value = """
             select campaign_stats.campaign_id as "dashboardId",
-                   coalesce(click_stats.billable_clicks, 0) as "billableClicks",
-                   coalesce(click_stats.non_billable_clicks, 0) as "nonBillableClicks",
-                   coalesce(conversion_stats.conversions, 0) as "conversions",
-                   coalesce(commission_stats.pending_commissions, 0) as "pendingCommissions",
-                   coalesce(commission_stats.validated_commissions, 0) as "validatedCommissions",
-                   coalesce(commission_stats.refused_commissions, 0) as "refusedCommissions",
-                   coalesce(commission_stats.earned_amount, 0) as "earnedAmount"
+                    coalesce(click_stats.billable_clicks, 0) as "billableClicks",
+                    coalesce(click_stats.non_billable_clicks, 0) as "nonBillableClicks",
+                    coalesce(conversion_stats.conversions, 0) as "conversions",
+                    coalesce(commission_stats.pending_commissions, 0) as "pendingCommissions",
+                    coalesce(commission_stats.validated_commissions, 0) as "validatedCommissions",
+                    coalesce(commission_stats.refused_commissions, 0) as "refusedCommissions",
+                    coalesce(commission_stats.pending_amount, 0) as "pendingAmount",
+                    coalesce(commission_stats.earned_amount, 0) as "earnedAmount",
+                    coalesce(commission_stats.refused_amount, 0) as "refusedAmount"
             from (
                 select campaign_id
                 from participations
@@ -93,8 +105,16 @@ public interface DashboardRepository extends Repository<Participation, Long> {
                        count(*) filter (where status = 'VALIDEE') as validated_commissions,
                        count(*) filter (where status = 'REFUSEE') as refused_commissions,
                        coalesce(
-                           sum(amount) filter (where status = 'VALIDEE'), 0
-                       ) as earned_amount
+                            sum(amount) filter (where status = 'EN_ATTENTE'), 0
+                        ) as pending_amount,
+
+                        coalesce(
+                            sum(amount) filter (where status = 'VALIDEE'), 0
+                        ) as earned_amount,
+
+                        coalesce(
+                            sum(amount) filter (where status = 'REFUSEE'), 0
+                        ) as refused_amount
                 from commissions
                 where campaign_id in (:ids)
                 group by campaign_id

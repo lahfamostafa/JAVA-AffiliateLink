@@ -209,12 +209,21 @@ public class CampaignServiceImpl implements CampaignService, CampaignApi {
 
     @Override
     @Transactional(readOnly = true)
-    public Page<CampaignDashboardData> findCampaignsByAdvertiserId(Long advertiserId, Pageable pageable){
+    public Page<CampaignDashboardData> findCampaignsByAdvertiserId(
+            Long advertiserId,
+            Pageable pageable) {
+
         return campaignRepository
-            .findByOffer_AdvertiserIdOrderByIdDesc(advertiserId, pageable)
-            .map(campaign -> new CampaignDashboardData(
-                campaign.getId(),campaign.getName()
-            ));
+                .findByOffer_AdvertiserIdOrderByIdDesc(
+                        advertiserId,
+                        pageable
+                )
+                .map(campaign -> new CampaignDashboardData(
+                        campaign.getId(),
+                        campaign.getName(),
+                        campaign.getBudget(),
+                        campaign.getReservedBudget()
+                ));
     }
 
 }
