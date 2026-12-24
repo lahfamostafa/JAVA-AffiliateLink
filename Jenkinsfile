@@ -1,5 +1,5 @@
 pipeline {
-    agent any
+    agent { label 'windows-maven-docker' }
 
     options {
         skipDefaultCheckout(true)
@@ -18,8 +18,25 @@ pipeline {
                         error('Commit Git introuvable')
                     }
                     env.IMAGE_TAG = revision.GIT_COMMIT
+                    // Multibranch fournit BRANCH_NAME, le job Git classique fournit GIT_BRANCH.
+                    def ref = env.BRANCH_NAME ?: revision.GIT_BRANCH ?: env.GIT_BRANCH
+                    if (!ref?.trim()) {
+                        error('Branche Git inconnue. Vérifier la configuration SCM.')
+                    }
+                    env.CI_BRANCH = env.BRANCH_NAME ?: ref.replaceFirst('^(refs/remotes/origin/|origin/|refs/heads/)', '')
                 }
-                echo "Branche ${env.BRANCH_NAME}, commit ${env.IMAGE_TAG}"
+                echo "Branche ${env.CI_BRANCH}, commit ${env.IMAGE_TAG}"
+            }
+        }
+
+        stage('Environnement Windows') {
+            steps {
+                script {
+                    if (isUnix()) {
+                        error('Le label windows-maven-docker doit être réservé à un agent Windows.')
+                    }
+                }
+                bat 'mvn -version'
             }
         }
 
@@ -43,14 +60,15 @@ pipeline {
         }
 
         stage('Image Docker') {
-            when { branch 'develop' }
+            when { expression { env.CI_BRANCH == 'develop' && !env.CHANGE_ID && !env.TAG_NAME } }
             steps {
+                bat 'docker version'
                 bat 'docker build --tag "affiliatelink:%IMAGE_TAG%" .'
             }
         }
 
         stage('Publication Docker Hub') {
-            when { branch 'develop' }
+            when { expression { env.CI_BRANCH == 'develop' && !env.CHANGE_ID && !env.TAG_NAME } }
             steps {
                 withCredentials([usernamePassword(
                     credentialsId: 'dockerhub-credentials',
