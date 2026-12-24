@@ -1,9 +1,9 @@
 @org.springframework.modulith.ApplicationModule(
     allowedDependencies = {
-        "profile::api",
-        "offer::api",
-        "exception::api",
-        "security::api"
+        "profile",
+        "offer",
+        "exception",
+        "security"
     }
 )
 

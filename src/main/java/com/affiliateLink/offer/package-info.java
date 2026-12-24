@@ -1,6 +1,4 @@
 @org.springframework.modulith.ApplicationModule(
-    allowedDependencies = {"profile::api", "exception::api"}
+    allowedDependencies = {"profile", "exception", "security"}
 )
-@org.springframework.modulith.NamedInterface("api")
-
 package com.affiliateLink.offer;
