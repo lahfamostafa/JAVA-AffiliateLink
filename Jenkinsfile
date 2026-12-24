@@ -1,5 +1,5 @@
 pipeline {
-    agent { label 'windows-maven-docker' }
+    agent any
 
     options {
         skipDefaultCheckout(true)
