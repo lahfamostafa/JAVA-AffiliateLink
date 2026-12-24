@@ -1,6 +1,10 @@
 package com.affiliateLink.affiliate.Controller;
 
+import java.net.URI;
+
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,7 +25,8 @@ public class PostbackController {
 
     private final ConversionService conversionService;
 
-    public PostbackController(ConversionService conversionService) {
+    public PostbackController(
+            ConversionService conversionService) {
         this.conversionService = conversionService;
     }
 
@@ -31,4 +36,5 @@ public class PostbackController {
         HttpStatus status = result.duplicate() ? HttpStatus.OK : HttpStatus.CREATED;
         return ResponseEntity.status(status).build();
     }
+
 }

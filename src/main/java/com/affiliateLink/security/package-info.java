@@ -2,9 +2,7 @@
     allowedDependencies = {
         "profile::service",
         "profile::dto",
-        "exception::api"
+        "profile::identity"
     }
 )
-@org.springframework.modulith.NamedInterface("api")
-
 package com.affiliateLink.security;
