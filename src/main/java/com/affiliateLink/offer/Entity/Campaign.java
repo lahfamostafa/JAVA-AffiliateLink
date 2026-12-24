@@ -110,17 +110,4 @@ public class Campaign {
         reservedBudget = reservedBudget.add(amount);
         return true;
     }
-
-    public void releaseReservedBudget(BigDecimal amount) {
-        if (amount == null || amount.signum() <= 0) {
-            throw new IllegalArgumentException("Le montant libéré doit être positif.");
-        }
-
-        if (amount.compareTo(reservedBudget) > 0) {
-            throw new IllegalStateException(
-                    "Le montant libéré dépasse le budget réservé.");
-        }
-
-        reservedBudget = reservedBudget.subtract(amount);
-    }
 }

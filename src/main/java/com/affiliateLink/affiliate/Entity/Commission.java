@@ -4,8 +4,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-import com.affiliateLink.exception.InvalidStatusTransitionException;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -76,29 +74,5 @@ public class Commission {
         this.amount = amount;
         this.status = CommissionStatus.EN_ATTENTE;
         this.createdAt = LocalDateTime.now();
-    }
-
-    public void validate() {
-        ensurePending();
-        this.status = CommissionStatus.VALIDEE;
-        this.refusalReason = null;
-    }
-
-    public void refuse(String reason) {
-        ensurePending();
-
-        if (reason == null || reason.isBlank()) {
-            throw new IllegalArgumentException("Un motif est obligatoire pour refuser une commission.");
-        }
-
-        this.status = CommissionStatus.REFUSEE;
-        this.refusalReason = reason.trim();
-    }
-
-    private void ensurePending() {
-        if (this.status != CommissionStatus.EN_ATTENTE) {
-            throw new InvalidStatusTransitionException(
-                    "Seule une commission EN_ATTENTE peut être modifiée.");
-        }
     }
 }

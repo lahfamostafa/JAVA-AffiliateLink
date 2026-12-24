@@ -20,7 +20,7 @@ import com.affiliateLink.security.AuthenticatedProfile;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/api/postbacks")
+@RequestMapping("/api/v1/postbacks")
 public class PostbackController {
 
     private final ConversionService conversionService;
